@@ -1,4 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from sqlalchemy import text
+
+from app.db.database import engine
 
 app = FastAPI(
     title="Grocery Platform API",
@@ -14,3 +17,15 @@ def root():
 @app.get("/health")
 def health_check():
     return {"status": "healthy"}
+
+@app.get("/db-check")
+def database_check():
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+        return {"database": "connected"}
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Database connection failed: {str(error)}"
+        )
