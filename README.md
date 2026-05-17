@@ -32,6 +32,12 @@ grocery-platform/
 │   ├── .env.example
 │   ├── alembic.ini
 │   └── requirements.txt
+├── store-portal/
+│   ├── app/
+│   ├── public/
+│   ├── package.json
+│   ├── package-lock.json
+│   └── next.config.ts
 ├── docs/
 ├── docker-compose.yml
 ├── .gitignore
@@ -129,6 +135,33 @@ The API should now be available at:
 
 ```txt
 http://127.0.0.1:8000
+```
+
+
+## Store Portal Frontend Setup
+
+From the project root, enter the store portal folder:
+
+```bash
+cd store-portal
+```
+
+Install frontend dependencies:
+
+```bash
+npm install
+```
+
+Run the Next.js development server:
+
+```bash
+npm run dev
+```
+
+The store portal should now be available at:
+
+```txt
+http://localhost:3000
 ```
 
 ## Useful Local URLs
