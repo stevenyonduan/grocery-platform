@@ -2,11 +2,15 @@ from fastapi import FastAPI, HTTPException
 from sqlalchemy import text
 
 from app.db.database import engine
+from app.routers import products, stores
 
 app = FastAPI(
     title="Grocery Platform API",
     version="0.1.0"
 )
+
+app.include_router(stores.router, prefix="/stores", tags=["stores"])
+app.include_router(products.router, prefix="/products", tags=["products"])
 
 
 @app.get("/")
