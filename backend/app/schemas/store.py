@@ -11,6 +11,14 @@ class StoreCreate(BaseModel):
     store_type: str | None = None
 
 
+class StoreUpdate(BaseModel):
+    name: str | None = None
+    address: str | None = None
+    phone_number: str | None = None
+    hours: str | None = None
+    store_type: str | None = None
+
+
 class StoreResponse(BaseModel):
     id: int
     name: str

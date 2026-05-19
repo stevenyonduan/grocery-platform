@@ -1,15 +1,26 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from app.db.database import engine
 from app.routers import products, stores
+from app.routers import store_products
 
 app = FastAPI(
     title="Grocery Platform API",
     version="0.1.0"
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "http://localhost:3001"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 app.include_router(stores.router, prefix="/stores", tags=["stores"])
+app.include_router(store_products.router, prefix="/stores", tags=["store_products"])
 app.include_router(products.router, prefix="/products", tags=["products"])
 
 
