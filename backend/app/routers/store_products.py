@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
+from app.dependencies.store import get_current_user_store
 from app.models.product import Product
 from app.models.store import Store
 from app.models.store_product import StoreProduct
@@ -29,21 +30,16 @@ def _to_response(sp: StoreProduct, product: Product) -> StoreProductResponse:
         last_updated=sp.last_updated,
     )
 
-
-def _get_store_or_404(store_id: int, db: Session) -> Store:
-    store = db.query(Store).filter(Store.id == store_id).first()
-    if not store:
-        raise HTTPException(status_code=404, detail="Store not found")
-    return store
-
-
 @router.get("/{store_id}/inventory", response_model=list[StoreProductResponse])
-def list_inventory(store_id: int, db: Session = Depends(get_db)):
-    _get_store_or_404(store_id, db)
+def list_inventory(
+    db: Session = Depends(get_db),
+    current_store: Store = Depends(get_current_user_store),
+    ):
+
     rows = (
         db.query(StoreProduct, Product)
         .join(Product, StoreProduct.product_id == Product.id)
-        .filter(StoreProduct.store_id == store_id)
+        .filter(StoreProduct.store_id == current_store.id)
         .all()
     )
     return [_to_response(sp, product) for sp, product in rows]
@@ -51,14 +47,35 @@ def list_inventory(store_id: int, db: Session = Depends(get_db)):
 
 @router.post("/{store_id}/inventory", response_model=StoreProductResponse, status_code=201)
 def add_inventory_item(
-    store_id: int, item: StoreProductCreate, db: Session = Depends(get_db)
+    item: StoreProductCreate,
+    db: Session = Depends(get_db),
+    current_store: Store = Depends(get_current_user_store),
 ):
-    _get_store_or_404(store_id, db)
+
     product = db.query(Product).filter(Product.id == item.product_id).first()
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
 
-    db_sp = StoreProduct(store_id=store_id, **item.model_dump())
+    existing_item = (
+        db.query(StoreProduct)
+        .filter(
+            StoreProduct.store_id == current_store.id,
+            StoreProduct.product_id == item.product_id,
+        )
+        .first()
+    )
+
+    if existing_item:
+        raise HTTPException(
+            status_code=400,
+            detail="Product is already in this store's inventory",
+        )
+    
+
+    db_sp = StoreProduct(
+        store_id=current_store.id,
+        **item.model_dump(),
+    )
     db.add(db_sp)
     db.commit()
     db.refresh(db_sp)
@@ -69,15 +86,18 @@ def add_inventory_item(
     "/{store_id}/inventory/{store_product_id}", response_model=StoreProductResponse
 )
 def update_inventory_item(
-    store_id: int,
     store_product_id: int,
     item: StoreProductUpdate,
     db: Session = Depends(get_db),
+    current_store: Store = Depends(get_current_user_store),
 ):
-    _get_store_or_404(store_id, db)
+
     db_sp = (
         db.query(StoreProduct)
-        .filter(StoreProduct.id == store_product_id, StoreProduct.store_id == store_id)
+        .filter(
+            StoreProduct.id == store_product_id,
+            StoreProduct.store_id == current_store.id,
+        )
         .first()
     )
     if not db_sp:
@@ -90,4 +110,8 @@ def update_inventory_item(
     db.refresh(db_sp)
 
     product = db.query(Product).filter(Product.id == db_sp.product_id).first()
+
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    
     return _to_response(db_sp, product)
