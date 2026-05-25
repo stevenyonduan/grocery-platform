@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-
-const API_BASE = 'http://127.0.0.1:8000'
-const STORE_ID = 1
+import StoreProfileRequiredOverlay from '@/app/components/StoreProfileRequiredOverlay'
+import { apiRequest } from '@/lib/api'
+import { useStoreGate } from '@/lib/use-store-gate'
 
 const STOCK_STATUSES = ['in_stock', 'low_stock', 'out_of_stock'] as const
 type StockStatus = (typeof STOCK_STATUSES)[number]
@@ -53,6 +53,8 @@ const STATUS_COLORS: Record<string, string> = {
 }
 
 export default function InventoryPage() {
+  const { store, isChecking, missingStoreProfile } = useStoreGate()
+
   const [items, setItems] = useState<InventoryItem[]>([])
   const [loading, setLoading] = useState(true)
   const [showModal, setShowModal] = useState(false)
@@ -67,27 +69,46 @@ export default function InventoryPage() {
   const [addError, setAddError] = useState<string | null>(null)
 
   useEffect(() => {
-    loadInventory()
-  }, [])
+     if (isChecking) return
 
-  async function loadInventory() {
+  if (!store) {
+    setLoading(false)
+    return
+  }
+
+  loadInventory(store.id)
+}, [isChecking, store])
+
+  async function loadInventory(storeId: number) {
     try {
-      const res = await fetch(`${API_BASE}/stores/${STORE_ID}/inventory`)
-      if (res.ok) setItems(await res.json())
+      const inventoryItems = await apiRequest<InventoryItem[]>(
+      `/stores/${storeId}/inventory`
+    )
+
+    setItems(inventoryItems)
     } finally {
-      setLoading(false)
+    setLoading(false)
     }
   }
 
   async function openModal() {
-    if (products.length === 0) {
-      const res = await fetch(`${API_BASE}/products`)
-      if (res.ok) setProducts(await res.json())
-    }
-    setAddForm({ product_id: '', price: '', stock_quantity: '', stock_status: 'in_stock' })
-    setAddError(null)
-    setShowModal(true)
+  if (!store) return
+
+  if (products.length === 0) {
+    const productList = await apiRequest<Product[]>('/products')
+    setProducts(productList)
   }
+
+  setAddForm({
+    product_id: '',
+    price: '',
+    stock_quantity: '',
+    stock_status: 'in_stock',
+  })
+
+  setAddError(null)
+  setShowModal(true)
+}
 
   function closeModal() {
     setShowModal(false)
@@ -99,27 +120,29 @@ export default function InventoryPage() {
     setAddError(null)
 
     try {
-      const res = await fetch(`${API_BASE}/stores/${STORE_ID}/inventory`, {
+      if (!store) {
+        setAddError('Create a store profile before adding products.')
+      return
+      }
+
+      await apiRequest<InventoryItem>(`/stores/${store.id}/inventory`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          product_id: parseInt(addForm.product_id),
-          price: addForm.price ? parseFloat(addForm.price) : null,
-          stock_quantity: addForm.stock_quantity ? parseInt(addForm.stock_quantity) : null,
+        product_id: parseInt(addForm.product_id),
+        price: addForm.price ? parseFloat(addForm.price) : null,
+        stock_quantity: addForm.stock_quantity
+          ? parseInt(addForm.stock_quantity)
+          : null,
           stock_status: addForm.stock_status || null,
         }),
       })
 
-      if (res.ok) {
-        closeModal()
-        setLoading(true)
-        await loadInventory()
-      } else {
-        const data = await res.json().catch(() => ({}))
-        setAddError(data.detail ?? 'Failed to add product.')
-      }
-    } catch {
-      setAddError('Network error. Is the backend running?')
+    closeModal()
+    setLoading(true)
+    await loadInventory(store.id)
+
+    } catch (error) {
+      setAddError(error instanceof Error ? error.message : 'Failed to add product.')
     } finally {
       setAdding(false)
     }
@@ -130,7 +153,12 @@ export default function InventoryPage() {
       setAddForm((f) => ({ ...f, [key]: e.target.value }))
   }
 
+  if (isChecking) {
+  return <p className="text-sm text-gray-500">Loading inventory...</p>
+  }
+
   return (
+    <>
     <div className="max-w-5xl">
       <div className="flex items-center justify-between mb-6">
         <div>
@@ -333,5 +361,8 @@ export default function InventoryPage() {
         </div>
       )}
     </div>
+
+    {missingStoreProfile && <StoreProfileRequiredOverlay />}
+    </>
   )
 }
