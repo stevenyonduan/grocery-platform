@@ -1,7 +1,10 @@
+import os
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from starlette.middleware.sessions import SessionMiddleware
+
+from dotenv import load_dotenv
 
 import app.models
 from app.db.database import Base, engine
@@ -9,7 +12,15 @@ from app.routers import products, stores
 from app.routers import store_products
 from app.routers import auth
 
+load_dotenv()
+
 Base.metadata.create_all(bind=engine)
+
+frontend_url = os.getenv("FRONTEND_URL", "http://localhost:3000")
+session_secret_key = os.getenv("SESSION_SECRET_KEY")
+
+if not session_secret_key:
+    raise RuntimeError("SESSION_SECRET_KEY is not set")
 
 app = FastAPI(
     title="Grocery Platform API",
@@ -18,12 +29,12 @@ app = FastAPI(
 
 app.add_middleware(
     SessionMiddleware,
-    secret_key="dev-secret-key-change-later",
+    secret_key=session_secret_key,
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:3001"],
+    allow_origins=[frontend_url, "http://localhost:3001"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
