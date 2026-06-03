@@ -25,3 +25,21 @@ def get_current_user_store(
         raise HTTPException(status_code=404, detail="Store not found")
 
     return store
+
+def get_current_store(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> Store:
+    store = (
+        db.query(Store)
+        .filter(Store.owner_id == current_user.id)
+        .first()
+    )
+
+    if not store:
+        raise HTTPException(
+            status_code=403,
+            detail="STORE_PROFILE_REQUIRED",
+        )
+
+    return store
