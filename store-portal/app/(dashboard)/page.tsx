@@ -1,10 +1,60 @@
 'use client'
 
+import { useEffect, useMemo, useState } from 'react'
 import StoreProfileRequiredOverlay from '@/app/components/StoreProfileRequiredOverlay'
+import { apiRequest } from '@/lib/api'
 import { useStoreGate } from '@/lib/use-store-gate'
+
+type InventoryItem = {
+  id: number
+  last_updated: string
+}
+
+function formatDate(iso: string | null) {
+  if (!iso) return '—'
+
+  return new Date(iso).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
+}
 
 export default function DashboardPage() {
   const { store, isChecking, missingStoreProfile } = useStoreGate()
+
+  const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([])
+  const [isLoadingStats, setIsLoadingStats] = useState(false)
+
+  useEffect(() => {
+    if (isChecking || !store) return
+
+    const storeId = store.id
+
+    async function loadStats() {
+      setIsLoadingStats(true)
+
+      try {
+        const items = await apiRequest<InventoryItem[]>(
+          `/stores/${storeId}/inventory`
+        )
+
+        setInventoryItems(items)
+      } finally {
+        setIsLoadingStats(false)
+      }
+    }
+
+    loadStats()
+  }, [isChecking, store])
+
+  const lastInventoryUpdate = useMemo(() => {
+    if (inventoryItems.length === 0) return null
+
+    return inventoryItems
+      .map((item) => item.last_updated)
+      .sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0]
+  }, [inventoryItems])
 
   if (isChecking) {
     return (
@@ -13,6 +63,21 @@ export default function DashboardPage() {
       </div>
     )
   }
+
+  const dashboardCards = [
+    {
+      label: 'Total Products',
+      value: isLoadingStats ? '...' : String(inventoryItems.length),
+    },
+    {
+      label: 'Last Inventory Update',
+      value: isLoadingStats ? '...' : formatDate(lastInventoryUpdate),
+    },
+    {
+      label: 'Store Status',
+      value: store ? 'Active' : 'Incomplete',
+    },
+  ]
 
   return (
     <>
@@ -25,11 +90,7 @@ export default function DashboardPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {[
-            { label: 'Total Products', value: '—' },
-            { label: 'Last Upload', value: '—' },
-            { label: 'Store Status', value: store ? 'Active' : 'Incomplete' },
-          ].map(({ label, value }) => (
+          {dashboardCards.map(({ label, value }) => (
             <div
               key={label}
               className="rounded-xl border border-gray-200 bg-white px-5 py-4 shadow-sm"

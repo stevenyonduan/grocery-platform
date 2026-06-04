@@ -18,6 +18,10 @@ class ProductResponse(BaseModel):
     category: str | None
     upc: str | None
     unit: str | None
+    normalized_name: str | None
+    normalized_brand: str | None
+    normalized_product_key: str | None
     created_at: datetime
+    updated_at: datetime
 
     model_config = {"from_attributes": True}
