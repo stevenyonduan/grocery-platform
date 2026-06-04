@@ -13,10 +13,10 @@ export type Store = {
 
 export type StoreCreateData = {
   name: string;
-  address?: string;
-  phone_number?: string;
-  hours?: string;
-  store_type?: string;
+  address?: string | null;
+  phone_number?: string | null;
+  hours?: string | null;
+  store_type?: string | null;
 };
 
 export function getStores() {

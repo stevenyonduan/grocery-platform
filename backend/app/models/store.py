@@ -23,3 +23,7 @@ class Store(Base):
         index=True,
     )
     owner: Mapped["User"] = relationship("User", back_populates="stores")
+    store_products: Mapped[list["StoreProduct"]] = relationship(
+    "StoreProduct",
+    back_populates="store",
+)
