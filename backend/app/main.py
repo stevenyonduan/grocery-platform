@@ -11,6 +11,7 @@ from app.db.database import Base, engine
 from app.routers import products, stores
 from app.routers import store_products
 from app.routers import auth
+from app.routers import upload
 
 load_dotenv()
 
@@ -44,6 +45,7 @@ app.include_router(auth.router, prefix="/auth", tags=["auth"])
 app.include_router(stores.router, prefix="/stores", tags=["stores"])
 app.include_router(store_products.router, prefix="/stores", tags=["store_products"])
 app.include_router(products.router, prefix="/products", tags=["products"])
+app.include_router(upload.router, prefix="/stores", tags=["upload"])
 
 
 @app.get("/")
