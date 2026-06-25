@@ -15,8 +15,6 @@ from app.routers import upload
 
 load_dotenv()
 
-Base.metadata.create_all(bind=engine)
-
 frontend_url = os.getenv("FRONTEND_URL", "http://localhost:3000")
 session_secret_key = os.getenv("SESSION_SECRET_KEY")
 
@@ -31,11 +29,13 @@ app = FastAPI(
 app.add_middleware(
     SessionMiddleware,
     secret_key=session_secret_key,
+    same_site="none",
+    https_only=True,
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[frontend_url, "http://localhost:3001"],
+    allow_origins=[frontend_url],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

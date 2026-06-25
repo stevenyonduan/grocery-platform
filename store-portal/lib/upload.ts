@@ -1,4 +1,4 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000'
+import { API_BASE_URL } from './api'
 
 export type ColumnMapping = {
   name: string
@@ -28,7 +28,7 @@ export type UploadResult = {
 }
 
 async function uploadFetch<T>(path: string, body: FormData): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
     method: 'POST',
     credentials: 'include',
     body,
