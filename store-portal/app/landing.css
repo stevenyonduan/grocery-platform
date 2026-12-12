@@ -1,0 +1,38 @@
+.landing section, .landing { scroll-margin-top: 8rem; }
+.landing header nav a:hover { color: var(--color-market); }
+.landing h2 {
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.landing .intro {
+  margin-top: 1.25rem;
+  max-width: 46ch;
+  color: #49564e;
+  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+  line-height: 1.6;
+}
+.landing .eyebrow {
+  color: #075637;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+.landing-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 5%;
+  padding-block: clamp(3rem, 6vw, 6rem);
+}
+@media (max-width: 900px) {
+  .landing-split { grid-template-columns: minmax(0,1fr); gap: 2rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) { scroll-behavior: smooth; }
+  .landing-split { animation: arrive 450ms ease-out; }
+  @keyframes arrive {
+    from { opacity: 0; transform: translateY(10px); }
+  }
+}

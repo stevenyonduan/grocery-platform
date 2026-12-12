@@ -8,7 +8,7 @@ import { useStoreGate } from '@/lib/use-store-gate'
 import LogoutButton from './LogoutButton'
 
 const links = [
-  { label: 'Dashboard', href: '/', icon: Gauge, color: 'text-slate-600' },
+  { label: 'Dashboard', href: '/dashboard', icon: Gauge, color: 'text-slate-600' },
   { label: 'Inventory', href: '/inventory', icon: Box, color: 'text-market' },
   { label: 'Upload inventory', href: '/upload', icon: Upload, color: 'text-orange-600' },
   { label: 'Store profile', href: '/store-profile', icon: Store, color: 'text-purple-700' },
@@ -21,7 +21,7 @@ export default function Sidebar() {
   return (
     <aside className="panel relative z-30 h-fit shrink-0 p-3 md:sticky md:top-6 md:flex md:h-[calc(100dvh-3rem)] md:w-56 md:flex-col md:overflow-y-auto lg:w-64">
       <div className="flex items-center justify-between px-3 md:py-3">
-        <Link className="wordmark" href="/" onClick={() => setOpen(false)}>Mercat</Link>
+        <Link className="wordmark" href="/dashboard" onClick={() => setOpen(false)}>Mercat</Link>
         <button className="rounded-xl bg-mint p-2 text-market md:hidden" aria-expanded={open}
           aria-label="Toggle navigation" onClick={() => setOpen(!open)}>
           {open ? <X /> : <Menu />}

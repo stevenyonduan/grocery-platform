@@ -77,7 +77,7 @@ function ProfileForm() {
       } else {
         setStore(await createStore(body));
 
-        router.push("/");
+        router.push("/dashboard");
       }
     } catch (error) {
       setError(

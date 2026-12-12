@@ -7,5 +7,5 @@ export async function getPostAuthRedirectPath(): Promise<string> {
     return "/store-profile";
   }
 
-  return "/";
+  return "/dashboard";
 }
