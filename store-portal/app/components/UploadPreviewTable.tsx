@@ -78,7 +78,7 @@ export default function UploadPreviewTable({
           <div className="flex gap-3" style={{ marginTop: '1.25rem' }}>
             <button
               onClick={onCancel}
-              className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-700"
+              className="primary"
             >
               Yes, cancel upload
             </button>
@@ -92,7 +92,7 @@ export default function UploadPreviewTable({
         </div>
       )}
 
-      <div className="rounded-lg border border-gray-200 bg-white overflow-hidden">
+      <div className="panel overflow-hidden">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
@@ -138,7 +138,7 @@ export default function UploadPreviewTable({
           type="button"
           onClick={onConfirm}
           disabled={submitting}
-          className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-700 disabled:opacity-50"
+          className="primary"
         >
           {submitting ? 'Uploading…' : `Import ${totalRows} rows`}
         </button>

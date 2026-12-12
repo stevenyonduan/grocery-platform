@@ -1,7 +1,8 @@
 'use client'
 
+import Link from 'next/link'
+import { Plus, Search, Upload } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import StoreProfileRequiredOverlay from '@/app/components/StoreProfileRequiredOverlay'
 import { apiRequest } from '@/lib/api'
 import { useStoreGate } from '@/lib/use-store-gate'
 
@@ -49,16 +50,19 @@ function formatDate(iso: string) {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  in_stock: 'bg-green-50 text-green-700',
-  low_stock: 'bg-yellow-50 text-yellow-700',
+  in_stock: 'bg-mint text-green-900',
+  low_stock: 'bg-peach text-orange-800',
   out_of_stock: 'bg-red-50 text-red-700',
 }
 
 export default function InventoryPage() {
-  const { store, isChecking, missingStoreProfile } = useStoreGate()
+  const { store, isChecking } = useStoreGate()
 
   const [items, setItems] = useState<InventoryItem[]>([])
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [query, setQuery] = useState('')
+  const [status, setStatus] = useState('')
+  const [loadError, setLoadError] = useState(false)
   const [showModal, setShowModal] = useState(false)
   const [products, setProducts] = useState<Product[]>([])
   const [addForm, setAddForm] = useState<AddForm>({
@@ -72,9 +76,8 @@ export default function InventoryPage() {
   const [addError, setAddError] = useState<string | null>(null)
 
   useEffect(() => {
-  if (isChecking || !store) return
-
-  loadInventory(store.id)
+    if (isChecking || !store) return
+    void loadInventory(store.id)
   }, [isChecking, store])
 
   async function loadInventory(storeId: number) {
@@ -86,6 +89,9 @@ export default function InventoryPage() {
       )
 
       setItems(inventoryItems)
+      setLoadError(false)
+    } catch {
+      setLoadError(true)
     } finally {
       setLoading(false)
     }
@@ -139,6 +145,8 @@ export default function InventoryPage() {
         }),
       })
 
+      setQuery('')
+      setStatus('')
       closeModal()
       setLoading(true)
       await loadInventory(store.id)
@@ -158,113 +166,99 @@ export default function InventoryPage() {
     return <p className="text-sm text-gray-500">Loading inventory...</p>
   }
 
+  const term = query.trim().toLowerCase()
+  const results = items.filter(item =>
+    (!status || item.stock_status === status) &&
+    (item.product_name.toLowerCase().includes(term) || item.store_sku?.toLowerCase().includes(term))
+  )
+
   return (
     <>
-      <div className="max-w-5xl">
-        <div className="flex items-center justify-between mb-6">
+      <div>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-semibold text-gray-900">Inventory</h2>
-            <p className="mt-1 text-sm text-gray-500">
-              Product listings for this store.
-            </p>
+            <h1>Inventory</h1>
+            {!loading && !loadError && (
+              <p className="mt-1 text-gray-600" aria-live="polite">
+                {results.length !== items.length && `${results.length} of `}
+                {items.length} {items.length === 1 ? 'product' : 'products'}
+              </p>
+            )}
           </div>
-          <button
-            onClick={openModal}
-            className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 transition-colors"
-          >
-            Add Product
-          </button>
+          <div className="flex flex-wrap gap-3">
+            <Link className="secondary" href="/upload"><Upload size={18} />Upload CSV</Link>
+            <button onClick={openModal} className="primary"><Plus size={20} />Add product</button>
+          </div>
         </div>
 
-        {loading ? (
-          <p className="text-sm text-gray-400">Loading inventory…</p>
-        ) : items.length === 0 ? (
-          <div className="rounded-lg border border-gray-200 bg-white px-6 py-14 text-center">
-            <p className="text-sm font-medium text-gray-900">
-              No products in inventory
-            </p>
-            <p className="mt-1 text-sm text-gray-500">
-              Add your first product using the button above.
-            </p>
+        <section className="panel p-4 lg:p-5" aria-label="Product listings">
+          <div className="mb-5 flex flex-col gap-3 sm:flex-row">
+            <label className="relative flex-1">
+              <Search className="absolute top-3 left-3 text-gray-500" size={20} />
+              <input type="search" className="w-full pl-10" placeholder="Search by product or SKU"
+                aria-label="Search by product or SKU" value={query} onChange={e => setQuery(e.target.value)} />
+            </label>
+            <select aria-label="Stock status" value={status} onChange={e => setStatus(e.target.value)}
+              className="sm:w-48">
+              <option value="">All statuses</option>
+              {STOCK_STATUSES.map(s => <option key={s} value={s}>{formatStatus(s)}</option>)}
+            </select>
           </div>
-        ) : (
-          <div className="rounded-lg border border-gray-200 bg-white overflow-hidden">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  {[
-                    'Product',
-                    'SKU',
-                    'Price',
-                    'Unit',
-                    'Stock Qty',
-                    'Status',
-                    'Last Updated',
-                  ].map((col) => (
-                    <th
-                      key={col}
-                      className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wide"
-                    >
-                      {col}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {items.map((item) => (
-                  <tr key={item.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 text-sm font-medium text-gray-900">
-                      {item.product_name}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-600">
-                      {item.store_sku ?? '—'}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-600">
-                      {item.price != null ? `$${item.price.toFixed(2)}` : '—'}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-600">
-                      {item.unit ?? '—'}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-600">
-                      {item.stock_quantity ?? '—'}
-                    </td>
-                    <td className="px-4 py-3 text-sm">
-                      {item.stock_status ? (
-                        <span
-                          className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
-                            STATUS_COLORS[item.stock_status] ??
-                            'bg-gray-100 text-gray-600'
-                          }`}
-                        >
-                          {formatStatus(item.stock_status)}
-                        </span>
-                      ) : (
-                        <span className="text-gray-400">—</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-500">
-                      {formatDate(item.last_updated)}
-                    </td>
+          {loading ? (
+            <p>Loading inventory…</p>
+          ) : loadError ? (
+            <p role="alert">Could not load inventory. Refresh to try again.</p>
+          ) : results.length === 0 ? (
+            <p className="py-12 text-center text-gray-600">
+              {items.length ? 'No products match these filters.' : 'Add a product or upload a file to start your inventory.'}
+            </p>
+          ) : (
+            <div className="overflow-x-auto" tabIndex={0}>
+              <table className="inventory">
+                <thead>
+                  <tr>
+                    <th>Product</th><th>SKU</th><th className="text-right">Price</th>
+                    <th>Unit</th><th className="text-right">Stock qty</th><th>Status</th><th>Last updated</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                </thead>
+                <tbody>
+                  {results.map(item => (
+                    <tr key={item.id}>
+                      <td>{item.product_name}</td>
+                      <td className="sku"><span className="sm:hidden">SKU </span>{item.store_sku ?? '—'}</td>
+                      <td className="price text-right">{item.price != null ? `$${item.price.toFixed(2)}` : '—'}</td>
+                      <td className="unit"><span className="sm:hidden">Unit </span>{item.unit ?? '—'}</td>
+                      <td className="quantity text-right"><span className="sm:hidden">Qty </span>{item.stock_quantity ?? '—'}</td>
+                      <td className="status">
+                        {item.stock_status ? (
+                          <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ${STATUS_COLORS[item.stock_status] ?? 'bg-gray-100'}`}>
+                            <span className="size-2 rounded-full bg-current" />
+                            {formatStatus(item.stock_status)}
+                          </span>
+                        ) : '—'}
+                      </td>
+                      <td className="updated"><span className="sm:hidden">Updated </span>{formatDate(item.last_updated)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
 
         {showModal && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
             onClick={(e) => e.target === e.currentTarget && closeModal()}
           >
-            <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+            <div className="bg-white rounded-3xl shadow-xl max-h-full overflow-y-auto w-full max-w-md p-6">
               <div className="flex items-center justify-between mb-5">
                 <h3 className="text-base font-semibold text-gray-900">
                   Add Product
                 </h3>
                 <button
                   onClick={closeModal}
-                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                  className="text-gray-500 hover:text-gray-600 transition-colors"
                   aria-label="Close"
                 >
                   <svg
@@ -292,7 +286,7 @@ export default function InventoryPage() {
                     required
                     value={addForm.product_id}
                     onChange={formField('product_id')}
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent"
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-market focus:border-transparent"
                   >
                     <option value="">Select a product…</option>
                     {products.map((p) => (
@@ -303,7 +297,7 @@ export default function InventoryPage() {
                     ))}
                   </select>
                   {products.length === 0 && (
-                    <p className="mt-1 text-xs text-gray-400">
+                    <p className="mt-1 text-xs text-gray-500">
                       No products found. Add products via the Products API first.
                     </p>
                   )}
@@ -318,7 +312,7 @@ export default function InventoryPage() {
                     value={addForm.store_sku}
                     onChange={formField('store_sku')}
                     placeholder="Optional internal product ID"
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent"
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-market focus:border-transparent"
                   />
                 </div>
 
@@ -328,7 +322,7 @@ export default function InventoryPage() {
                       Price
                     </label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">
                         $
                       </span>
                       <input
@@ -338,7 +332,7 @@ export default function InventoryPage() {
                         value={addForm.price}
                         onChange={formField('price')}
                         placeholder="0.00"
-                        className="w-full rounded-md border border-gray-300 pl-6 pr-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent"
+                        className="w-full rounded-md border border-gray-300 pl-6 pr-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-market focus:border-transparent"
                       />
                     </div>
                   </div>
@@ -353,7 +347,7 @@ export default function InventoryPage() {
                       value={addForm.stock_quantity}
                       onChange={formField('stock_quantity')}
                       placeholder="0"
-                      className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent"
+                      className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-market focus:border-transparent"
                     />
                   </div>
                 </div>
@@ -365,7 +359,7 @@ export default function InventoryPage() {
                   <select
                     value={addForm.stock_status}
                     onChange={formField('stock_status')}
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent"
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-market focus:border-transparent"
                   >
                     {STOCK_STATUSES.map((s) => (
                       <option key={s} value={s}>
@@ -388,7 +382,7 @@ export default function InventoryPage() {
                   <button
                     type="submit"
                     disabled={adding}
-                    className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50 transition-colors"
+                    className="primary"
                   >
                     {adding ? 'Adding…' : 'Add Product'}
                   </button>
@@ -398,8 +392,6 @@ export default function InventoryPage() {
           </div>
         )}
       </div>
-
-      {missingStoreProfile && <StoreProfileRequiredOverlay />}
     </>
   )
 }

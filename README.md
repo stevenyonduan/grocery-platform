@@ -7,6 +7,8 @@ The platform is designed to:
 - Help stores upload and manage inventory/pricing data
 - Eventually generate demand intelligence, food-access insights, and grocery site-selection recommendations
 
+See the [Mercat brand and UI guide](docs/brand.md) before designing or changing the store portal or consumer app.
+
 ## Tech Stack
 
 ### Current Setup

@@ -1,33 +1,16 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import '@fontsource-variable/dm-sans/index.css'
 import './globals.css'
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-})
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-})
-
 export const metadata: Metadata = {
-  title: 'Grocery Platform — Store Portal',
-  description: 'Store portal for managing inventory and profile',
+  title: 'Mercat — Store portal',
+  description: 'Manage your store profile, inventory and pricing.',
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="h-full bg-gray-50">{children}</body>
+    <html lang="en" className="antialiased">
+      <body>{children}</body>
     </html>
   )
 }

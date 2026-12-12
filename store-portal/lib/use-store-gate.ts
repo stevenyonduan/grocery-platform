@@ -1,17 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { getMe } from "@/lib/auth";
 import { getStores, Store } from "@/lib/stores";
 
-export function useStoreGate() {
+export function useStoreAccess() {
   const router = useRouter();
 
   const [store, setStore] = useState<Store | null>(null);
   const [isChecking, setIsChecking] = useState(true);
-  const [missingStoreProfile, setMissingStoreProfile] = useState(false);
+
 
   useEffect(() => {
     async function checkAccess() {
@@ -20,14 +20,7 @@ export function useStoreGate() {
 
         const stores = await getStores();
 
-        if (stores.length === 0) {
-          setMissingStoreProfile(true);
-          setStore(null);
-          return;
-        }
-
-        setStore(stores[0]);
-        setMissingStoreProfile(false);
+        setStore(stores[0] ?? null);
       } catch {
         router.replace("/login");
       } finally {
@@ -41,6 +34,15 @@ export function useStoreGate() {
   return {
     store,
     isChecking,
-    missingStoreProfile,
+    setStore,
+    missingStoreProfile: !isChecking && !store,
   };
+}
+
+export const StoreContext = createContext<ReturnType<typeof useStoreAccess> | null>(null);
+
+export function useStoreGate() {
+  const access = useContext(StoreContext);
+  if (!access) throw new Error("StoreContext is required");
+  return access;
 }
