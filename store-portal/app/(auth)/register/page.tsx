@@ -1,5 +1,6 @@
 "use client";
 
+import MercatLogo from '../../components/MercatLogo'
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -45,7 +46,7 @@ export default function RegisterPage() {
       onSubmit={handleSubmit}
       className="w-full max-w-md panel p-7 sm:p-9"
     >
-      <p className="wordmark mb-6">Mercat</p>
+      <MercatLogo className="mb-6 w-36" />
       <h1 className="text-2xl">
         Create account
       </h1>

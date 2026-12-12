@@ -1,5 +1,6 @@
 'use client'
 
+import MercatLogo from './MercatLogo'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
@@ -21,7 +22,9 @@ export default function Sidebar() {
   return (
     <aside className="panel relative z-30 h-fit shrink-0 p-3 md:sticky md:top-6 md:flex md:h-[calc(100dvh-3rem)] md:w-56 md:flex-col md:overflow-y-auto lg:w-64">
       <div className="flex items-center justify-between px-3 md:py-3">
-        <Link className="wordmark" href="/dashboard" onClick={() => setOpen(false)}>Mercat</Link>
+        <Link href="/dashboard" onClick={() => setOpen(false)}>
+          <MercatLogo className="w-28 md:w-32" />
+        </Link>
         <button className="rounded-xl bg-mint p-2 text-market md:hidden" aria-expanded={open}
           aria-label="Toggle navigation" onClick={() => setOpen(!open)}>
           {open ? <X /> : <Menu />}
