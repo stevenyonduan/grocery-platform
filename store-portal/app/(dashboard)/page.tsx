@@ -2,7 +2,6 @@
 
 import { Box, Clock, Store } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import StoreProfileRequiredOverlay from '@/app/components/StoreProfileRequiredOverlay'
 import { apiRequest } from '@/lib/api'
 import { useStoreGate } from '@/lib/use-store-gate'
 
@@ -22,7 +21,7 @@ function formatDate(iso: string | null) {
 }
 
 export default function DashboardPage() {
-  const { store, isChecking, missingStoreProfile } = useStoreGate()
+  const { store, isChecking } = useStoreGate()
 
   const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([])
   const [isLoadingStats, setIsLoadingStats] = useState(false)
@@ -113,8 +112,6 @@ export default function DashboardPage() {
           ))}
         </div>
       </div>
-
-      {missingStoreProfile && <StoreProfileRequiredOverlay />}
     </>
   )
 }

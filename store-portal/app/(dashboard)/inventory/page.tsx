@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { Plus, Search, Upload } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import StoreProfileRequiredOverlay from '@/app/components/StoreProfileRequiredOverlay'
 import { apiRequest } from '@/lib/api'
 import { useStoreGate } from '@/lib/use-store-gate'
 
@@ -57,7 +56,7 @@ const STATUS_COLORS: Record<string, string> = {
 }
 
 export default function InventoryPage() {
-  const { store, isChecking, missingStoreProfile } = useStoreGate()
+  const { store, isChecking } = useStoreGate()
 
   const [items, setItems] = useState<InventoryItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -393,8 +392,6 @@ export default function InventoryPage() {
           </div>
         )}
       </div>
-
-      {missingStoreProfile && <StoreProfileRequiredOverlay />}
     </>
   )
 }

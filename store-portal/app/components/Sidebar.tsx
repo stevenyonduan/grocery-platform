@@ -19,7 +19,7 @@ export default function Sidebar() {
   const { store } = useStoreGate()
   const [open, setOpen] = useState(false)
   return (
-    <aside className="panel h-fit shrink-0 p-3 md:sticky md:top-6 md:flex md:h-[calc(100dvh-3rem)] md:w-56 md:flex-col md:overflow-y-auto lg:w-64">
+    <aside className="panel relative z-30 h-fit shrink-0 p-3 md:sticky md:top-6 md:flex md:h-[calc(100dvh-3rem)] md:w-56 md:flex-col md:overflow-y-auto lg:w-64">
       <div className="flex items-center justify-between px-3 md:py-3">
         <Link className="wordmark" href="/" onClick={() => setOpen(false)}>Mercat</Link>
         <button className="rounded-xl bg-mint p-2 text-market md:hidden" aria-expanded={open}

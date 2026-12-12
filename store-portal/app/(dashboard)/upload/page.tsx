@@ -3,7 +3,6 @@
 import { useRef, useState } from 'react'
 import ColumnMappingModal from '@/app/components/ColumnMappingModal'
 import UploadPreviewTable from '@/app/components/UploadPreviewTable'
-import StoreProfileRequiredOverlay from '@/app/components/StoreProfileRequiredOverlay'
 import { useStoreGate } from '@/lib/use-store-gate'
 import {
   autoMapColumns,
@@ -19,7 +18,7 @@ const REQUIRED_FIELDS: (keyof ColumnMapping)[] = ['name', 'price']
 const ACCEPTED = '.csv,.xlsx,.xls'
 
 export default function UploadPage() {
-  const { isChecking, missingStoreProfile } = useStoreGate()
+  const { isChecking } = useStoreGate()
   const inputRef = useRef<HTMLInputElement>(null)
 
   const [step, setStep] = useState<Step>('idle')
@@ -295,8 +294,6 @@ export default function UploadPage() {
           onClose={handleMappingClose}
         />
       )}
-
-      {missingStoreProfile && <StoreProfileRequiredOverlay />}
     </>
   )
 }
