@@ -4,7 +4,7 @@ Mercat helps people find groceries nearby and helps stores keep prices and avail
 
 ## Shared identity
 
-Use **Mercat** for the brand. A carrot’s green top and orange root inspire the color pairing. The logo and tagline are still open.
+Use **Mercat** for the brand. A carrot’s green top and orange root inspire the color pairing. Use the [horizontal logo](../store-portal/public/brand/mercat-logo.svg) on light surfaces and its white version over dark backgrounds or photography. Use the [carrot pin](../store-portal/public/brand/mercat-icon.svg) for browser tabs and compact spaces. SVG and PNG files live in `store-portal/public/brand`.
 
 | Role | Color | Use |
 | --- | --- | --- |

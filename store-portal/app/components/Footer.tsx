@@ -1,3 +1,4 @@
+import MercatLogo from './MercatLogo'
 import Link from 'next/link'
 
 const styles = {
@@ -10,7 +11,7 @@ export default function Footer({ variant }: { variant: keyof typeof styles }) {
   return (
     <footer className={styles[variant]}>
       <div className={`mx-auto flex min-h-15 max-w-[1600px] flex-col items-center justify-center gap-1 py-3 text-center ${variant === 'landing' ? 'lg:flex-row lg:justify-between' : 'sm:flex-row sm:justify-between'}` }>
-        <span className="text-lg font-extrabold tracking-tight">Mercat</span>
+        <MercatLogo className={variant === 'portal' ? 'w-20' : 'w-24 brightness-0 invert drop-shadow-md'} />
         {variant === 'landing' && (
           <nav aria-label="Footer" className="flex flex-wrap justify-center gap-4 py-3 text-sm">
             <a href="#how-it-works">How it works</a>

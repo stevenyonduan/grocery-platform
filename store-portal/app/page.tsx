@@ -1,3 +1,4 @@
+import MercatLogo from './components/MercatLogo'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowDown, ArrowRight, Box, Check, MapPin, Tag, Carrot, ShoppingBasket } from 'lucide-react'
@@ -20,7 +21,7 @@ export default function Home() {
   return (
     <div id="top" className="landing pt-4">
       <header className="panel sticky top-3 z-20 mx-auto flex w-[92%] max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <a href="#top" className="wordmark">Mercat</a>
+        <a href="#top"><MercatLogo className="w-24 sm:w-32" /></a>
         <nav className="order-last flex w-full justify-between gap-2 text-sm font-semibold sm:order-none sm:w-auto sm:gap-7">
           <a href="#how-it-works">How it works</a>
           <a href="#shoppers">For shoppers</a>
