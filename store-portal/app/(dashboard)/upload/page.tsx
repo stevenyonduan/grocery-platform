@@ -142,8 +142,8 @@ export default function UploadPage() {
   return (
     <>
       <div className="max-w-4xl">
-        <div className="mb-6 mt-4">
-          <h2 className="text-xl font-semibold text-gray-900">Upload Inventory</h2>
+        <div className="mb-6">
+          <h1>Upload inventory</h1>
           <p className="mt-1 text-sm text-gray-500">
             Import products and pricing from a CSV or Excel file.
           </p>
@@ -152,8 +152,16 @@ export default function UploadPage() {
         {step === 'idle' && (
           <div>
             <div
-              className="rounded-lg border-2 border-dashed border-gray-300 bg-white px-6 flex items-center justify-center transition-colors hover:border-gray-400 cursor-pointer"
-              style={{ minHeight: '65vh' }}
+              className="panel border-2 border-dashed border-market/40 px-6 flex items-center justify-center transition-colors hover:border-market hover:bg-emerald-50/40 cursor-pointer"
+              role="button"
+              tabIndex={0}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  event.currentTarget.click()
+                }
+              }}
+              style={{ minHeight: '52vh' }}
               onClick={() => !processing && inputRef.current?.click()}
               onDrop={handleDrop}
               onDragOver={handleDragOver}
@@ -175,8 +183,7 @@ export default function UploadPage() {
               ) : (
                 <div className="flex flex-col items-center">
                   <svg
-                    className="text-gray-400"
-                    style={{ width: '1.5rem', height: '1.5rem', marginBottom: '1.25rem' }}
+                    className="mb-5 size-16 rounded-2xl bg-peach p-4 text-orange-600"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -188,9 +195,9 @@ export default function UploadPage() {
                       d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"
                     />
                   </svg>
-                  <p className="text-sm text-gray-500">Drag and drop your file here</p>
-                  <p className="my-3 text-xs text-gray-400">or</p>
-                  <span className="inline-block rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white">
+                  <p className="text-lg font-semibold">Drag and drop your file here</p>
+                  <p className="my-3 text-xs text-gray-500">or</p>
+                  <span className="inline-block primary">
                     Choose file
                   </span>
                   <p className="mt-4 text-xs text-gray-500">CSV or Excel (.csv, .xlsx, .xls)</p>
@@ -206,13 +213,13 @@ export default function UploadPage() {
 
         {step === 'preview' && confirmedMapping && (
           <div>
-            <div className="mb-8 rounded-md border border-gray-200 bg-white px-4 py-3 flex items-center justify-between">
+            <div className="mb-8 panel px-4 py-3 flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <svg className="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <svg className="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
                 </svg>
                 <span className="text-sm font-medium text-gray-900">{file?.name}</span>
-                <span className="text-xs text-gray-400">
+                <span className="text-xs text-gray-500">
                   {file ? `${(file.size / 1024).toFixed(1)} KB` : ''}
                 </span>
               </div>
@@ -235,7 +242,7 @@ export default function UploadPage() {
         )}
 
         {step === 'result' && result && (
-          <div className="rounded-lg border border-gray-200 bg-white p-6">
+          <div className="panel p-6">
             <h3 className="text-base font-semibold text-gray-900 mb-4">Upload Complete</h3>
 
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 mb-6">
@@ -272,7 +279,7 @@ export default function UploadPage() {
             <button
               type="button"
               onClick={resetToIdle}
-              className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-700"
+              className="primary"
             >
               Upload Another File
             </button>

@@ -54,7 +54,7 @@ export default function ColumnMappingModal({ headers, initialMapping, onConfirm,
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-md" style={{ height: '85vh', display: 'grid', gridTemplateRows: 'auto 1fr auto' }}>
+      <div className="bg-white rounded-3xl shadow-xl w-full max-w-md" style={{ height: '85vh', display: 'grid', gridTemplateRows: 'auto 1fr auto' }}>
 
         {/* Fixed header */}
         <div className="px-6 pb-4 border-b border-gray-100" style={{ paddingTop: '1.75rem' }}>
@@ -62,7 +62,7 @@ export default function ColumnMappingModal({ headers, initialMapping, onConfirm,
             <h3 className="text-base font-semibold text-gray-900">Map Columns</h3>
             <button
               onClick={() => setConfirmingCancel(true)}
-              className="text-gray-400 hover:text-gray-600 transition-colors"
+              className="text-gray-500 hover:text-gray-600 transition-colors"
               aria-label="Close"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -87,7 +87,7 @@ export default function ColumnMappingModal({ headers, initialMapping, onConfirm,
               <div className="flex gap-3" style={{ marginTop: '1.25rem' }}>
                 <button
                   onClick={onClose}
-                  className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-700"
+                  className="primary"
                 >
                   Yes, cancel upload
                 </button>
@@ -111,7 +111,7 @@ export default function ColumnMappingModal({ headers, initialMapping, onConfirm,
                 <select
                   value={local[f.key]}
                   onChange={(e) => setLocal((prev) => ({ ...prev, [f.key]: e.target.value }))}
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-gray-400"
+                  className="w-full"
                 >
                   {f.required ? (
                     <option value="" disabled>Select a column…</option>
@@ -144,7 +144,7 @@ export default function ColumnMappingModal({ headers, initialMapping, onConfirm,
             type="button"
             onClick={handleConfirm}
             disabled={!canConfirm}
-            className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-700 disabled:opacity-50"
+            className="primary"
           >
             Confirm Mapping
           </button>

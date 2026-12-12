@@ -1,10 +1,10 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { getMe } from "@/lib/auth";
-import { createStore, getStores, updateStore } from "@/lib/stores";
+import { useStoreGate } from "@/lib/use-store-gate";
+import { createStore, updateStore } from "@/lib/stores";
 
 type FormState = {
   name: string;
@@ -14,56 +14,28 @@ type FormState = {
   store_type: string;
 };
 
-const EMPTY_FORM: FormState = {
-  name: "",
-  address: "",
-  phone_number: "",
-  hours: "",
-  store_type: "",
-};
-
 export default function StoreProfilePage() {
+  const { isChecking } = useStoreGate();
+  if (isChecking) return <p>Loading store profile…</p>;
+  return <ProfileForm />;
+}
+
+function ProfileForm() {
+  const { store, setStore } = useStoreGate();
   const router = useRouter();
-
-  const [form, setForm] = useState<FormState>(EMPTY_FORM);
-  const [storeId, setStoreId] = useState<number | null>(null);
-
-  const [loading, setLoading] = useState(true);
+  const storeId = store?.id;
+  const [form, setForm] = useState<FormState>({
+    name: store?.name ?? "",
+    address: store?.address ?? "",
+    phone_number: store?.phone_number ?? "",
+    hours: store?.hours ?? "",
+    store_type: store?.store_type ?? "",
+  });
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const storeExists = storeId !== null;
-
-  useEffect(() => {
-    async function load() {
-      try {
-        await getMe();
-
-        const stores = await getStores();
-
-        if (stores.length > 0) {
-          const store = stores[0];
-
-          setStoreId(store.id);
-          setForm({
-            name: store.name ?? "",
-            address: store.address ?? "",
-            phone_number: store.phone_number ?? "",
-            hours: store.hours ?? "",
-            store_type: store.store_type ?? "",
-          });
-        }
-      } catch {
-        router.replace("/login");
-        return;
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    load();
-  }, [router]);
+  const storeExists = Boolean(store);
 
   function field(key: keyof FormState) {
     return (event: React.ChangeEvent<HTMLInputElement>) =>
@@ -92,7 +64,7 @@ export default function StoreProfilePage() {
       if (storeId) {
         const updatedStore = await updateStore(storeId, body);
 
-        setStoreId(updatedStore.id);
+        setStore(updatedStore);
         setForm({
           name: updatedStore.name ?? "",
           address: updatedStore.address ?? "",
@@ -103,7 +75,7 @@ export default function StoreProfilePage() {
 
         setSuccess(true);
       } else {
-        await createStore(body);
+        setStore(await createStore(body));
 
         router.push("/");
       }
@@ -116,18 +88,10 @@ export default function StoreProfilePage() {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="max-w-2xl">
-        <p className="text-sm text-gray-400">Loading…</p>
-      </div>
-    );
-  }
-
   return (
     <div className="max-w-2xl">
       <div className="mb-6">
-        <h2 className="text-xl font-semibold text-gray-900">Store Profile</h2>
+        <h1>Store profile</h1>
         <p className="mt-1 text-sm text-gray-500">
           {storeExists
             ? "Manage your store's details and contact information."
@@ -137,7 +101,7 @@ export default function StoreProfilePage() {
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-5 rounded-lg border border-gray-200 bg-white p-6"
+        className="space-y-5 panel p-6"
       >
         <div>
           <label className="mb-1.5 block text-sm font-medium text-gray-700">
@@ -148,7 +112,7 @@ export default function StoreProfilePage() {
             required
             value={form.name}
             onChange={field("name")}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-gray-400"
+            className="w-full"
           />
         </div>
 
@@ -160,11 +124,11 @@ export default function StoreProfilePage() {
             type="text"
             value={form.address}
             onChange={field("address")}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-gray-400"
+            className="w-full"
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-sm font-medium text-gray-700">
               Phone Number
@@ -173,7 +137,7 @@ export default function StoreProfilePage() {
               type="tel"
               value={form.phone_number}
               onChange={field("phone_number")}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-gray-400"
+              className="w-full"
             />
           </div>
 
@@ -186,7 +150,7 @@ export default function StoreProfilePage() {
               value={form.store_type}
               onChange={field("store_type")}
               placeholder="e.g. Grocery, Convenience"
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-gray-400"
+              className="w-full"
             />
           </div>
         </div>
@@ -200,7 +164,7 @@ export default function StoreProfilePage() {
             value={form.hours}
             onChange={field("hours")}
             placeholder="e.g. Mon–Fri 8am–9pm, Sat–Sun 9am–8pm"
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-gray-400"
+            className="w-full"
           />
         </div>
 
@@ -216,7 +180,7 @@ export default function StoreProfilePage() {
           <button
             type="submit"
             disabled={saving}
-            className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-700 disabled:opacity-50"
+            className="primary"
           >
             {saving
               ? "Saving…"

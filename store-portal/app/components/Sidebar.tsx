@@ -2,52 +2,49 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-
+import { useState } from 'react'
+import { Box, Gauge, Menu, Store, Upload, X } from 'lucide-react'
+import { useStoreGate } from '@/lib/use-store-gate'
 import LogoutButton from './LogoutButton'
 
-const navLinks = [
-  { label: 'Dashboard', href: '/' },
-  { label: 'Store Profile', href: '/store-profile' },
-  { label: 'Inventory', href: '/inventory' },
-  { label: 'Upload Inventory', href: '/upload' },
+const links = [
+  { label: 'Dashboard', href: '/', icon: Gauge, color: 'text-slate-600' },
+  { label: 'Inventory', href: '/inventory', icon: Box, color: 'text-market' },
+  { label: 'Upload inventory', href: '/upload', icon: Upload, color: 'text-orange-600' },
+  { label: 'Store profile', href: '/store-profile', icon: Store, color: 'text-purple-700' },
 ]
 
 export default function Sidebar() {
-  const pathname = usePathname()
-
+  const path = usePathname()
+  const { store } = useStoreGate()
+  const [open, setOpen] = useState(false)
   return (
-    <aside className="flex h-full w-60 shrink-0 flex-col border-r border-gray-200 bg-white">
-      <div className="flex h-14 items-center border-b border-gray-200 px-5">
-        <span className="text-sm font-semibold tracking-tight text-gray-900">
-          Grocery Platform
-        </span>
+    <aside className="panel h-fit shrink-0 p-3 md:sticky md:top-6 md:flex md:h-[calc(100dvh-3rem)] md:w-56 md:flex-col md:overflow-y-auto lg:w-64">
+      <div className="flex items-center justify-between px-3 md:py-3">
+        <Link className="wordmark" href="/" onClick={() => setOpen(false)}>Mercat</Link>
+        <button className="rounded-xl bg-mint p-2 text-market md:hidden" aria-expanded={open}
+          aria-label="Toggle navigation" onClick={() => setOpen(!open)}>
+          {open ? <X /> : <Menu />}
+        </button>
       </div>
-
-      <nav className="flex-1 px-3 py-4">
-        <ul className="space-y-0.5">
-          {navLinks.map(({ label, href }) => {
-            const isActive = pathname === href
-
-            return (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className={`flex items-center rounded-md px-3 py-2 text-sm transition-colors ${
-                    isActive
-                      ? 'bg-gray-100 font-medium text-gray-900'
-                      : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
-                  }`}
-                >
-                  {label}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-      </nav>
-
-      <div className="border-t border-gray-100 px-3 py-4">
-        <LogoutButton />
+      <div className={`${open ? 'flex' : 'hidden'} flex-1 flex-col md:flex`}>
+        <Link href="/store-profile" onClick={() => setOpen(false)}
+          className="my-4 flex items-center gap-3 rounded-2xl bg-peach p-3 hover:bg-orange-100">
+          <Store className="shrink-0 text-orange-600" size={26} />
+          <div className="min-w-0">
+            <p className="font-bold wrap-anywhere">{store?.name ?? 'Store profile'}</p>
+            {store?.address && <p className="truncate text-sm text-gray-600" title={store.address}>{store.address}</p>}
+          </div>
+        </Link>
+        <nav aria-label="Store navigation" className="space-y-1 py-2">
+          {links.map(({ href, label, icon: Icon, color }) => (
+            <Link key={href} href={href} onClick={() => setOpen(false)}
+              aria-current={path === href ? 'page' : undefined} className="nav-item">
+              <Icon size={21} className={path === href ? '' : color} />{label}
+            </Link>
+          ))}
+        </nav>
+        <div className="mt-auto border-t border-gray-200 pt-2"><LogoutButton /></div>
       </div>
     </aside>
   )
