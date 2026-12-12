@@ -1,5 +1,6 @@
 'use client'
 
+import Footer from '../components/Footer'
 import { usePathname } from 'next/navigation'
 import StoreProfileRequiredOverlay from '../components/StoreProfileRequiredOverlay'
 import Sidebar from '../components/Sidebar'
@@ -14,10 +15,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <StoreContext.Provider value={access}>
       <div className="mx-auto flex min-h-dvh max-w-[1680px] flex-col gap-6 p-4 md:flex-row md:p-6">
         <Sidebar />
-        <main className="relative min-w-0 flex-1 md:pt-1">
-          <div inert={blocked}>{children}</div>
-          {blocked && <StoreProfileRequiredOverlay />}
-        </main>
+        <div className="flex min-w-0 flex-1 flex-col md:pt-1">
+          <main className="relative flex-1">
+            <div inert={blocked}>{children}</div>
+            {blocked && <StoreProfileRequiredOverlay />}
+          </main>
+          <Footer variant="portal" />
+        </div>
       </div>
     </StoreContext.Provider>
   )

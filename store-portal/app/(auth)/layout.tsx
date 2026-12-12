@@ -1,3 +1,4 @@
+import Footer from '../components/Footer'
 import Image from 'next/image'
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -14,9 +15,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <main className="flex flex-1 items-center justify-center px-4 pt-12 pb-6">
         {children}
       </main>
-      <footer className="bg-linear-to-t from-black/70 to-transparent px-4 pt-6 pb-5 text-center text-sm font-medium text-white">
-        © {new Date().getFullYear()} Mercat. All rights reserved.
-      </footer>
+      <Footer variant="auth" />
     </div>
   )
 }
