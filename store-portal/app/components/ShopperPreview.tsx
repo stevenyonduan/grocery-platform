@@ -33,8 +33,8 @@ export default function ShopperPreview() {
             <button key={title} aria-pressed={step === i} onClick={() => {
               setStep(i)
               setSelected(i === 1 ? 1 : 0)
-            }} className="flex gap-4 rounded-2xl p-4 text-left hover:bg-white aria-pressed:bg-mint">
-              <span className="font-bold text-market">0{i + 1}</span>
+            }} className="flex gap-4 rounded-2xl p-4 text-left hover:bg-white aria-pressed:bg-peach">
+              <span className="font-bold text-rust">0{i + 1}</span>
               <span><strong className="block text-lg">{title}</strong>{description}</span>
             </button>
           ))}
@@ -58,16 +58,16 @@ export default function ShopperPreview() {
         {stores.map(({name,price,location}, i) => (
           <button key={name} aria-label={name + ' ' + price} aria-pressed={i === selected}
             onClick={() => setSelected(i)}
-            className={`absolute rounded-full bg-white px-4 py-2 font-bold shadow-md aria-pressed:bg-market aria-pressed:text-white ${location}`}>
+            className={`absolute rounded-full bg-white px-4 py-2 font-bold shadow-md aria-pressed:bg-action aria-pressed:text-white ${location}`}>
             {price}
           </button>
         ))}
         <div aria-live="polite" className="absolute inset-x-4 bottom-4 rounded-2xl bg-white p-4 shadow-md">
-          <div className="flex items-center gap-2 font-bold"><Store size={18} className="text-market"/>{store.name}</div>
+          <div className="flex items-center gap-2 font-bold"><Store size={18} className="text-rust"/>{store.name}</div>
           <p className="mt-1 flex flex-wrap items-center gap-1 text-sm">
             {store.price}/lb · <MapPin size={14}/>{store.distance} · Likely in stock
           </p>
-          {step === 2 && <p className="mt-1 text-sm font-medium text-market">{tripNotes[selected]}</p>}
+          {step === 2 && <p className="mt-1 text-sm font-medium text-rust">{tripNotes[selected]}</p>}
           <p className="mt-1 text-xs text-gray-600">Illustrative map and sample prices</p>
         </div>
       </div>

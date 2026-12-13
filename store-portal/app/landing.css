@@ -1,5 +1,5 @@
 .landing section, .landing { scroll-margin-top: 8rem; }
-.landing header nav a:hover { color: var(--color-market); }
+.landing header nav a:hover { color: var(--color-action); }
 .landing h2 {
   font-size: clamp(2rem, 3.2vw, 3rem);
   line-height: 1.1;
@@ -10,12 +10,12 @@
 .landing .intro {
   margin-top: 1.25rem;
   max-width: 46ch;
-  color: #49564e;
+  color: #544D48;
   font-size: clamp(1.05rem, 1.4vw, 1.25rem);
   line-height: 1.6;
 }
 .landing .eyebrow {
-  color: #075637;
+  color: var(--color-forest);
   font-weight: 700;
   margin-bottom: 1rem;
 }

@@ -90,7 +90,7 @@ export default function LoginPage() {
 
       <p className="mt-4 text-center text-sm text-gray-500">
         No account?{" "}
-        <Link href="/register" className="font-medium text-market underline">
+        <Link href="/register" className="font-medium text-action underline">
           Create one
         </Link>
       </p>

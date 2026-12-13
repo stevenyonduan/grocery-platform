@@ -1,7 +1,7 @@
 import MercatLogo from './components/MercatLogo'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowDown, ArrowRight, Box, Check, MapPin, Tag, Carrot, ShoppingBasket } from 'lucide-react'
+import { ArrowDown, ArrowRight, Box, Check, MapPin, Tag, ShoppingBasket } from 'lucide-react'
 import Footer from './components/Footer'
 import ShopperPreview from './components/ShopperPreview'
 import './landing.css'
@@ -12,16 +12,16 @@ export const metadata = {
 }
 
 const problems = [
-  { icon: Tag, color: 'bg-mint text-market', title: 'Different prices', text: 'A dozen eggs can cost more just a few blocks away.' },
+  { icon: Tag, color: 'bg-sage text-forest', title: 'Different prices', text: 'A dozen eggs can cost more just a few blocks away.' },
   { icon: Box, color: 'bg-peach text-orange-700', title: 'Empty shelves', text: 'You get to the store and the one thing you came for is gone.' },
-  { icon: MapPin, color: 'bg-purple-100 text-purple-800', title: 'Extra miles', text: 'A long drive can eat up the savings on your grocery bill.' },
+  { icon: MapPin, color: 'bg-butter text-amber-900', title: 'Extra miles', text: 'A long drive can eat up the savings on your grocery bill.' },
 ]
 
 export default function Home() {
   return (
     <div id="top" className="landing pt-4">
       <header className="panel sticky top-3 z-20 mx-auto flex w-[92%] max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <a href="#top"><MercatLogo className="w-24 sm:w-32" /></a>
+        <a href="#top"><MercatLogo className="w-24 sm:w-36" /></a>
         <nav className="order-last flex w-full justify-between gap-2 text-sm font-semibold sm:order-none sm:w-auto sm:gap-7">
           <a href="#how-it-works">How it works</a>
           <a href="#shoppers">For shoppers</a>
@@ -35,20 +35,24 @@ export default function Home() {
           <div>
             <h1 className="text-[clamp(2rem,10.3vw,4rem)] min-[901px]:text-[min(4.85vw,4.25rem)] leading-[1.04] font-bold tracking-[-0.055em]">
               Smarter shopping.<br/>
-              <span className="text-market">Closer to home<span className="text-orange-500">.</span></span>
+              <span className="text-persimmon">Closer to home.</span>
             </h1>
             <p className="intro">We’re building Mercat to help you compare nearby grocery prices and see what’s likely in stock before you make the trip.</p>
             <div className="mt-7 flex flex-wrap items-center gap-5">
               <a href="#how-it-works" className="primary">Explore Mercat <ArrowDown size={18}/></a>
-              <a className="flex items-center gap-2 font-semibold" href="#stores">For stores <ArrowRight size={18}/></a>
+              <a className="flex items-center gap-2 font-semibold text-forest" href="#stores">For stores <ArrowRight size={18}/></a>
             </div>
           </div>
           <div className="relative aspect-[1.2]">
             <Image src="/landing/harvest.jpg" alt="A wooden crate of freshly picked tomatoes, squash and peppers" fill preload sizes="(min-width: 900px) 48vw, 90vw" className="rounded-[32px] object-cover"/>
             <div className="absolute bottom-[8%] -left-[4%] flex items-center gap-3 rounded-2xl bg-white p-4 shadow-xl motion-safe:transition-transform motion-safe:hover:-translate-y-1">
-              <Carrot className="size-12 rounded-xl bg-peach p-2 text-orange-600"/>
-              <div><p className="font-bold">Carrots · $0.99/lb</p>
-                <p className="text-sm text-market">Likely in stock · Preview</p>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round"
+                className="size-12 rounded-xl bg-peach p-2 text-action">
+                <ellipse cx="12" cy="14" rx="10" ry="8" />
+                <path d="M12 7 8 3m4 4 4-4m-4 4V2m-4 8 4-3 4 3" />
+              </svg>
+              <div><p className="font-bold">Tomatoes · $2.49/lb</p>
+                <p className="text-sm text-forest">Likely in stock · Preview</p>
               </div>
             </div>
           </div>
@@ -70,13 +74,13 @@ export default function Home() {
         <ShopperPreview />
 
         <section id="shoppers" className="landing-split rounded-[32px] bg-peach px-[6%]">
-          <div className="mx-auto w-full max-w-[320px] rounded-[36px] border-[7px] border-emerald-950 bg-white px-5 py-7 shadow-xl">
+          <div className="mx-auto w-full max-w-[320px] rounded-[36px] border-[7px] border-forest bg-white px-5 py-7 shadow-xl">
             <div className="mx-auto mb-6 h-1.5 w-14 rounded-full bg-gray-200"/>
-            <div className="flex items-center gap-2 text-lg font-bold"><ShoppingBasket className="text-market"/>My grocery list</div>
+            <div className="flex items-center gap-2 text-lg font-bold"><ShoppingBasket className="text-forest"/>My grocery list</div>
             {['Tomatoes · 1 lb', 'Whole milk · 1 gal', 'Eggs · 1 dozen'].map((item,i) => (
               <p key={item} className="flex justify-between border-b border-gray-100 py-4 text-sm">{item}<strong>{['$2.49','$3.49','$4.29'][i]}</strong></p>
             ))}
-            <div className="mt-5 rounded-2xl bg-mint p-4 text-sm">Oak Street Market · 0.4 mi
+            <div className="mt-5 rounded-2xl bg-sage p-4 text-sm">Oak Street Market · 0.4 mi
               <p className="mt-1 text-lg font-bold">$10.27 estimated</p>
             </div>
           </div>
@@ -87,13 +91,13 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="stores" className="landing-split my-8 rounded-[32px] bg-mint px-[5%]">
+        <section id="stores" className="landing-split my-8 rounded-[32px] bg-sage px-[5%]">
           <div>
             <p className="eyebrow">For store owners</p>
             <h2>Bring your shelves online.</h2>
             <ul className="my-6 space-y-3">
               {['Set up your store profile', 'Import a CSV or Excel file', 'Add products with prices and stock levels'].map(text => (
-                <li key={text} className="flex items-center gap-3"><Check className="shrink-0 text-market" size={19}/>{text}</li>
+                <li key={text} className="flex items-center gap-3"><Check className="shrink-0 text-forest" size={19}/>{text}</li>
               ))}
             </ul>
             <div className="flex flex-wrap items-center gap-5">

@@ -2,20 +2,25 @@
 
 @theme {
   --font-sans: "DM Sans Variable", system-ui, sans-serif;
-  --color-market: #08764f;
-  --color-mint: #d7f8e5;
-  --color-peach: #fff1e0;
-  --color-canvas: #f7f6f2;
+  --color-persimmon: #E65C32;
+  --color-action: #c44319;
+  --color-rust: #a63511;
+  --color-forest: #235747;
+  --color-butter: #ffe49c;
+  --color-espresso: #292521;
+  --color-sage: #e1f1df;
+  --color-peach: #ffe8dc;
+  --color-canvas: #faf8f3;
 }
 
 @layer base {
-  body { @apply bg-canvas text-[#202522]; }
+  body { @apply bg-canvas text-espresso; }
   h1 { @apply text-3xl font-bold tracking-tight; }
   button:not(:disabled), select { cursor: pointer; }
-  :focus-visible { outline: 3px solid var(--color-market); outline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--color-action); outline-offset: 3px; }
   button, a, input, select, tr { @apply transition-colors; }
   input, select { @apply min-h-11 rounded-xl border border-gray-300 bg-white px-3 py-2 text-base; }
-  input:focus, select:focus { @apply border-market ring-2 ring-market/15 outline-none; }
+  input:focus, select:focus { @apply border-action ring-2 ring-action/15 outline-none; }
   svg { stroke-width: 1.8; }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
@@ -30,21 +35,22 @@
   .nav-item {
     @apply flex w-full items-center gap-3 rounded-xl px-3 py-3 font-medium hover:bg-canvas;
   }
-  .nav-item[aria-current] { @apply bg-mint font-bold text-[#065335]; }
+  .nav-item[aria-current] { @apply bg-peach font-bold text-rust; }
   .primary, .secondary {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-[15px] font-semibold shadow-sm disabled:opacity-50;
   }
-  .primary { @apply bg-market text-white hover:bg-[#055e40]; }
-  .secondary { @apply border border-gray-200 bg-white text-market hover:bg-mint; }
+  .primary { @apply bg-action text-white hover:bg-rust; }
+  .secondary { @apply border border-gray-200 bg-white text-forest hover:bg-peach; }
   .inventory { @apply w-full text-left text-sm tabular-nums lg:text-[15px]; }
   .inventory th, .inventory td { @apply whitespace-nowrap px-3 py-4; }
-  .inventory th { @apply bg-canvas py-3 font-semibold text-gray-600 first:rounded-l-xl last:rounded-r-xl; }
+  .inventory th { @apply bg-[#fbf4e7] py-3 font-semibold text-gray-600 first:rounded-l-xl last:rounded-r-xl; }
   .inventory td:first-child { @apply max-w-72 min-w-40 font-semibold whitespace-normal wrap-anywhere; }
-  .inventory tbody tr { @apply border-b border-gray-100 last:border-0 hover:bg-emerald-50/60; }
+  .inventory tbody tr { @apply border-b border-gray-100 last:border-0 hover:bg-peach/40; }
 }
 
 @layer components {
   @media (width < 40rem) {
+    .inventory.compact tbody tr { grid-template-areas: "name price" "sku quantity" "unit unit"; }
     .inventory thead { @apply sr-only; }
     .inventory tbody { display: block; }
     .inventory tbody tr {

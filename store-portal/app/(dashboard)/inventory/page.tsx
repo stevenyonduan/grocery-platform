@@ -1,5 +1,7 @@
 'use client'
 
+import InventoryTable from '@/app/components/InventoryTable'
+import { formatStatus, type InventoryItem } from '@/lib/inventory'
 import Link from 'next/link'
 import { Plus, Search, Upload } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -8,19 +10,6 @@ import { useStoreGate } from '@/lib/use-store-gate'
 
 const STOCK_STATUSES = ['in_stock', 'low_stock', 'out_of_stock'] as const
 type StockStatus = (typeof STOCK_STATUSES)[number]
-
-type InventoryItem = {
-  id: number
-  store_id: number
-  product_id: number
-  product_name: string
-  unit: string | null
-  store_sku: string | null
-  price: number | null
-  stock_quantity: number | null
-  stock_status: string | null
-  last_updated: string
-}
 
 type Product = {
   id: number
@@ -34,25 +23,6 @@ type AddForm = {
   price: string
   stock_quantity: string
   stock_status: StockStatus
-}
-
-function formatStatus(s: string | null) {
-  if (!s) return '—'
-  return s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-}
-
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
-}
-
-const STATUS_COLORS: Record<string, string> = {
-  in_stock: 'bg-mint text-green-900',
-  low_stock: 'bg-peach text-orange-800',
-  out_of_stock: 'bg-red-50 text-red-700',
 }
 
 export default function InventoryPage() {
@@ -213,36 +183,7 @@ export default function InventoryPage() {
               {items.length ? 'No products match these filters.' : 'Add a product or upload a file to start your inventory.'}
             </p>
           ) : (
-            <div className="overflow-x-auto" tabIndex={0}>
-              <table className="inventory">
-                <thead>
-                  <tr>
-                    <th>Product</th><th>SKU</th><th className="text-right">Price</th>
-                    <th>Unit</th><th className="text-right">Stock qty</th><th>Status</th><th>Last updated</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {results.map(item => (
-                    <tr key={item.id}>
-                      <td>{item.product_name}</td>
-                      <td className="sku"><span className="sm:hidden">SKU </span>{item.store_sku ?? '—'}</td>
-                      <td className="price text-right">{item.price != null ? `$${item.price.toFixed(2)}` : '—'}</td>
-                      <td className="unit"><span className="sm:hidden">Unit </span>{item.unit ?? '—'}</td>
-                      <td className="quantity text-right"><span className="sm:hidden">Qty </span>{item.stock_quantity ?? '—'}</td>
-                      <td className="status">
-                        {item.stock_status ? (
-                          <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ${STATUS_COLORS[item.stock_status] ?? 'bg-gray-100'}`}>
-                            <span className="size-2 rounded-full bg-current" />
-                            {formatStatus(item.stock_status)}
-                          </span>
-                        ) : '—'}
-                      </td>
-                      <td className="updated"><span className="sm:hidden">Updated </span>{formatDate(item.last_updated)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <InventoryTable items={results} />
           )}
         </section>
 
@@ -286,7 +227,7 @@ export default function InventoryPage() {
                     required
                     value={addForm.product_id}
                     onChange={formField('product_id')}
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-market focus:border-transparent"
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-action focus:border-transparent"
                   >
                     <option value="">Select a product…</option>
                     {products.map((p) => (
@@ -312,7 +253,7 @@ export default function InventoryPage() {
                     value={addForm.store_sku}
                     onChange={formField('store_sku')}
                     placeholder="Optional internal product ID"
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-market focus:border-transparent"
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-action focus:border-transparent"
                   />
                 </div>
 
@@ -332,7 +273,7 @@ export default function InventoryPage() {
                         value={addForm.price}
                         onChange={formField('price')}
                         placeholder="0.00"
-                        className="w-full rounded-md border border-gray-300 pl-6 pr-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-market focus:border-transparent"
+                        className="w-full rounded-md border border-gray-300 pl-6 pr-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-action focus:border-transparent"
                       />
                     </div>
                   </div>
@@ -347,7 +288,7 @@ export default function InventoryPage() {
                       value={addForm.stock_quantity}
                       onChange={formField('stock_quantity')}
                       placeholder="0"
-                      className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-market focus:border-transparent"
+                      className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-action focus:border-transparent"
                     />
                   </div>
                 </div>
@@ -359,7 +300,7 @@ export default function InventoryPage() {
                   <select
                     value={addForm.stock_status}
                     onChange={formField('stock_status')}
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-market focus:border-transparent"
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-action focus:border-transparent"
                   >
                     {STOCK_STATUSES.map((s) => (
                       <option key={s} value={s}>

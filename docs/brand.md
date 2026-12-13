@@ -4,19 +4,22 @@ Mercat helps people find groceries nearby and helps stores keep prices and avail
 
 ## Shared identity
 
-Use **Mercat** for the brand. A carrot’s green top and orange root inspire the color pairing. Use the [horizontal logo](../store-portal/public/brand/mercat-logo.svg) on light surfaces and its white version over dark backgrounds or photography. Use the [carrot pin](../store-portal/public/brand/mercat-icon.svg) for browser tabs and compact spaces. SVG and PNG files live in `store-portal/public/brand`.
+Use **Mercat** for the brand. The icon combines a market awning with a location pin. Use the [horizontal logo](../store-portal/public/brand/mercat-logo.svg) on light surfaces and its white version over dark backgrounds or photography. Use the [storefront pin](../store-portal/public/brand/mercat-icon.svg) for browser tabs and compact spaces. SVG and PNG files live in `store-portal/public/brand`.
 
 | Role | Color | Use |
 | --- | --- | --- |
-| Market green | `#087F5B` | Primary actions with white text, links, active icons |
-| Fresh mint | `#DDF5E9` | Selected navigation and filters with charcoal text |
-| Tangerine | `#F58250` | Small brand accents, category icons, illustration details |
-| Mango | `#FFBD59` | Occasional highlights |
-| Charcoal | `#202522` | Headings, prices, body text, labels on orange or mango |
-| Warm white | `#F7F8F5` | Page background |
+| Persimmon | `#E65C32` | Storefront pin, large headline accents |
+| Deep orange | `#C44319` | Primary buttons with white text and focus rings |
+| Rust | `#A63511` | Hover and active navigation text |
+| Peach | `#FFE8DC` | Selected navigation and filter backgrounds |
+| Forest | `#235747` | Wordmark, positive status and secondary actions |
+| Sage | `#E1F1DF` | Positive status backgrounds |
+| Butter | `#FFE49C` | Low stock and time highlights |
+| Espresso | `#292521` | Headings, prices and body text |
+| Cream | `#FAF8F3` | Page background |
 | White | `#FFFFFF` | Floating panels, forms, tables |
 
-Let green guide action and orange add warmth. Keep large surfaces neutral. Pair every stock or error color with a text label so people can understand it without color.
+Let orange guide action and green signal availability. Keep large surfaces neutral. Pair every stock or error color with a text label so people can understand it without color.
 
 ## Typography
 

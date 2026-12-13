@@ -171,7 +171,7 @@ function ProfileForm() {
         {error && <p className="text-sm text-red-600">{error}</p>}
 
         {success && (
-          <p className="text-sm text-green-600">
+          <p className="text-sm text-forest">
             Store profile saved successfully.
           </p>
         )}
