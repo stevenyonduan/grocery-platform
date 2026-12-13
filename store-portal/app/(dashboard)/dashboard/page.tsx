@@ -1,117 +1,102 @@
 'use client'
 
-import { Box, Clock, Store } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
+import { ArrowRight, Box, Clock, Store, Upload } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import InventoryTable from '@/app/components/InventoryTable'
 import { apiRequest } from '@/lib/api'
+import { formatDate, type InventoryItem } from '@/lib/inventory'
 import { useStoreGate } from '@/lib/use-store-gate'
 
-type InventoryItem = {
-  id: number
-  last_updated: string
-}
-
-function formatDate(iso: string | null) {
-  if (!iso) return '—'
-
-  return new Date(iso).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
-}
+type Summary = { count: number; recent: InventoryItem[] }
 
 export default function DashboardPage() {
   const { store, isChecking } = useStoreGate()
-
-  const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([])
-  const [isLoadingStats, setIsLoadingStats] = useState(false)
+  const [summary, setSummary] = useState<Summary | null>(null)
+  const [failed, setFailed] = useState(false)
+  const storeId = store?.id
 
   useEffect(() => {
-    if (isChecking || !store) return
+    if (!storeId) return
+    const controller = new AbortController()
+    apiRequest<InventoryItem[]>(`/stores/${storeId}/inventory`, { signal: controller.signal })
+      .then(items => {
+        items.sort((a, b) => Date.parse(b.last_updated) - Date.parse(a.last_updated))
+        setSummary({ count: items.length, recent: items.slice(0, 5) })
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true)
+      })
+    return () => controller.abort()
+  }, [storeId])
 
-    const storeId = store.id
+  if (isChecking) return <p>Loading dashboard…</p>
 
-    async function loadStats() {
-      setIsLoadingStats(true)
-
-      try {
-        const items = await apiRequest<InventoryItem[]>(
-          `/stores/${storeId}/inventory`
-        )
-
-        setInventoryItems(items)
-      } finally {
-        setIsLoadingStats(false)
-      }
-    }
-
-    loadStats()
-  }, [isChecking, store])
-
-  const lastInventoryUpdate = useMemo(() => {
-    if (inventoryItems.length === 0) return null
-
-    return inventoryItems
-      .map((item) => item.last_updated)
-      .sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0]
-  }, [inventoryItems])
-
-  if (isChecking) {
-    return (
-      <div className="max-w-4xl">
-        <p className="text-sm text-gray-500">Loading dashboard...</p>
-      </div>
-    )
-  }
-
-  const dashboardCards = [
+  const placeholder = failed || !store ? '—' : '…'
+  const latest = summary?.recent[0]
+  const cards = [
     {
       label: 'Total products',
       icon: Box,
-      color: 'bg-mint text-market',
-      value: isLoadingStats ? '...' : String(inventoryItems.length),
+      color: 'bg-peach text-action',
+      value: summary?.count ?? placeholder,
     },
     {
       label: 'Last inventory update',
       icon: Clock,
-      color: 'bg-peach text-orange-700',
-      value: isLoadingStats ? '...' : formatDate(lastInventoryUpdate),
+      color: 'bg-butter text-amber-800',
+      value: latest ? formatDate(latest.last_updated) : summary ? '—' : placeholder,
     },
     {
       label: 'Store status',
       icon: Store,
-      color: 'bg-purple-50 text-purple-700',
+      color: store ? 'bg-sage text-forest' : 'bg-butter text-amber-800',
       value: store ? 'Active' : 'Incomplete',
     },
   ]
 
   return (
     <>
-      <div className="max-w-4xl">
-        <div className="mb-8">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
           <h1>Dashboard</h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-gray-600 wrap-anywhere">
             Here&apos;s an overview of {store?.name ?? 'your store'}.
           </p>
         </div>
-
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          {dashboardCards.map(({ label, value, icon: Icon, color }) => (
-            <div
-              key={label}
-              className="panel p-6"
-            >
-              <Icon className={`mb-5 size-11 rounded-xl p-2.5 ${color}`} />
-              <p className="text-sm font-medium text-gray-600">
-                {label}
-              </p>
-              <p className="mt-2 text-2xl font-bold">
-                {value}
-              </p>
-            </div>
-          ))}
-        </div>
+        <Link className="primary" href="/upload"><Upload size={19} />Upload inventory</Link>
       </div>
+
+      <div className="grid gap-4 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3">
+        {cards.map(({ label, value, icon: Icon, color }) => (
+          <div key={label} className="panel p-5 xl:p-6">
+            <Icon className={`mb-3 size-12 rounded-xl p-2.5 ${color}`} />
+            <p className="font-medium text-gray-600">{label}</p>
+            <p className="mt-2 flex items-center gap-2 text-2xl font-bold tracking-tight xl:text-3xl">
+              {value === 'Active' && <span className="size-3 rounded-full bg-forest" />}
+              {value}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <section className="panel mt-6 p-5 xl:p-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-xl font-bold">Recently updated</h2>
+          <Link href="/inventory" className="flex items-center gap-2 font-semibold text-action hover:text-rust">
+            View inventory <ArrowRight size={18} />
+          </Link>
+        </div>
+        {failed ? (
+          <p role="alert">Could not load inventory. Refresh to try again.</p>
+        ) : !summary ? (
+          <p>{store ? 'Loading inventory…' : 'Create your store profile to get started.'}</p>
+        ) : summary.count ? (
+          <InventoryTable items={summary.recent} compact />
+        ) : (
+          <p>Add a product or upload a file to see your latest updates here.</p>
+        )}
+      </section>
     </>
   )
 }

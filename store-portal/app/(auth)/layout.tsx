@@ -3,7 +3,7 @@ import Image from 'next/image'
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative isolate flex min-h-dvh flex-col bg-emerald-950">
+    <div className="relative isolate flex min-h-dvh flex-col bg-forest">
       <Image
         src="/pexels-yaroslav-shuraev-8851929.jpg"
         alt=""

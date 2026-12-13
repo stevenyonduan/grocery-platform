@@ -151,7 +151,7 @@ export default function UploadPage() {
         {step === 'idle' && (
           <div>
             <div
-              className="panel border-2 border-dashed border-market/40 px-6 flex items-center justify-center transition-colors hover:border-market hover:bg-emerald-50/40 cursor-pointer"
+              className="panel border-2 border-dashed border-action/40 px-6 flex items-center justify-center transition-colors hover:border-action hover:bg-peach/40 cursor-pointer"
               role="button"
               tabIndex={0}
               onKeyDown={(event) => {
@@ -182,7 +182,7 @@ export default function UploadPage() {
               ) : (
                 <div className="flex flex-col items-center">
                   <svg
-                    className="mb-5 size-16 rounded-2xl bg-peach p-4 text-orange-600"
+                    className="mb-5 size-16 rounded-2xl bg-peach p-4 text-action"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"

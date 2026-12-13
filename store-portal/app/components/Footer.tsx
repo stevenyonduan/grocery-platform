@@ -4,7 +4,7 @@ import Link from 'next/link'
 const styles = {
   auth: 'px-5 text-white text-shadow-[0_1px_4px_rgba(0,0,0,0.95),0_0_2px_black] sm:px-8',
   portal: 'mt-6 border-t border-black/10 text-gray-600',
-  landing: 'bg-emerald-950 px-5 text-white sm:px-8',
+  landing: 'bg-forest px-5 text-white sm:px-8',
 }
 
 export default function Footer({ variant }: { variant: keyof typeof styles }) {
